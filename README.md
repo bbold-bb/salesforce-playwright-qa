@@ -36,6 +36,16 @@ People approve at three points: the Test Steps before any script, the videos (an
 
 ## Where to start
 
+Open the **Code** tab in the Claude desktop app, open your Salesforce project's folder, and paste this line:
+
+```text
+Download https://raw.githubusercontent.com/bbold-bb/salesforce-playwright-qa/main/SETUP.md with your shell, read all of it, and follow it to set up Salesforce Playwright QA in this project.
+```
+
+It checks what's on your Mac and installs what's missing (Git, Python with Polars, Node.js, the Salesforce CLI), keeps a copy of this kit at `~/salesforce-playwright-qa`, signs you in to your sandbox, and then runs the starter prompt with you. Paste the same line later to update: it shows what changed in the kit and asks before bringing anything into your project.
+
+To set up by hand instead:
+
 1. Read [docs/how-test-steps-flow.md](docs/how-test-steps-flow.md) for the shape of the process, then [docs/gotchas.md](docs/gotchas.md).
 2. Follow [docs/setup-guide.md](docs/setup-guide.md) as far as the example spec running against your sandbox.
 3. Open Claude Code in your project and paste the prompt from [docs/starter-prompt.md](docs/starter-prompt.md). Claude interviews you with [docs/project-questions.md](docs/project-questions.md), copies the templates in with your answers, and works your first story with you, starting with its Test Steps.
@@ -65,3 +75,4 @@ MIT, see [LICENSE](LICENSE). The two Playwright skills in `templates/claude-skil
 | 2026-11-25 | Test users per tester and persona (`personas.json`, `test_users.py`, `testUser()`), with who ran each step in the evidence. The run lock covers rehearsals and waits its turn, waiting time is cut from videos, console tabs settle before they're closed, and more report and screen flow helpers |
 | 2026-11-21 | Added evals: Test Steps and spec cases on an invented project, and an org tier on a scratch org |
 | 2026-11-29 | Screen flows in a dialog (`openFlowDialog`, `flowNext`, `flowError`, `closeDialog`, `tickByKeyboard`, `tickedItems`), handoffs between users (`waitForValue`, `showNotification`, and a README section on the pattern), console workspace tabs (`closeWorkspaceTab`, `closeWorkspaceTabs`), rich text editing (`replaceInRichText`, `plainText`), and `tableView` handles split view drawn as a listbox |
+| 2026-11-29 | One-line setup: `SETUP.md` installs what's missing, keeps a copy of the kit, signs in to the sandbox and runs the starter prompt; pasted again, it updates a project from the kit, recording the kit's commit in `.kit-version` |

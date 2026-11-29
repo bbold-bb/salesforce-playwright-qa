@@ -2,6 +2,8 @@
 
 This guide takes you from a fresh Mac to a first rehearsed and recorded scenario against your sandbox, then sets up the build check, publishing and, if you want it, the cost ledger. Each part ends with how to confirm it worked.
 
+The setup line in the kit's README does the installs, the kit copy, the sandbox sign-in (part 2) and the starter prompt for you. This guide is the same ground by hand, and what to check when something doesn't work.
+
 Parts 1 to 5 get you to a first recorded scenario. Parts 6 to 9 can wait until you're scripting a real story. Before you script a real story, answer [project-questions.md](project-questions.md) (the starter prompt has Claude interview you) and read [writing-test-steps.md](writing-test-steps.md): the Test Steps are approved before any script is written.
 
 ## Before you start
