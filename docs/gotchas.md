@@ -71,6 +71,11 @@ What went wrong while the process was built on a large Salesforce Service Cloud 
 | A list view shows every run's records | Rows from earlier rounds pushed the round's records off screen, and checks matched the wrong row | Type the round's record prefix into the list's search box (`listSearch`) and wait until every row matches |
 | List view checkboxes are labelled by position | Each row checkbox is named "Select Item 2", not after its record, so a checkbox picked by label picks whatever row is second | Find the row by its text (`listRow`), then its checkbox |
 | Every check by screen alone can pass on a broken script | A script that clicks the wrong thing can still take a screenshot | Every scenario also confirms its result by query, so a broken script fails rather than passes |
+| A checkbox in a flow dialog took no click | Ticking Urgent on a submit screen failed three rehearsals in a row: neither the box nor its label changed on a click | Tick it from the keyboard (`tickByKeyboard`), as a keyboard user does, and confirm it's ticked |
+| Split view came back as a listbox | A user who last used a list in split view got it back with its rows drawn as a listbox, not a grid, so the switch to Table never ran and the list's grid wasn't found | `tableView` looks for either and switches both to Table |
+| The next user couldn't find the record yet | In a handoff, the second user's list view didn't show the record the first had just submitted, because the screen confirmed before the save landed | Wait for the record's status by query (`waitForValue`) before switching users |
+| Another ticket's record reopened in the console | A record whose tab label is only an autonumber doesn't name the ticket, so the tab cleanup kept it, and it showed in the next ticket's video | Close that object's tabs by pattern before recording (`closeWorkspaceTabs`) |
+| A sentence in a rich text editor couldn't be targeted | The editor isn't reachable by role, so `fill()` replaced the whole body or found nothing | Click the sentence to focus the editor, select it inside the editor and type over it (`replaceInRichText`) |
 
 ## Evidence
 

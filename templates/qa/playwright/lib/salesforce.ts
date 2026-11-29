@@ -450,6 +450,37 @@ export async function selectSubtab(page: Page, label: string) {
   }).toPass({ timeout: 30_000 });
 }
 
+const workspaceBar = (page: Page) => page.getByRole('navigation', { name: 'Workspaces' });
+
+// Closes a console workspace (primary) tab by its label ("Jane Doe | Account"). Some actions open a record as a
+// workspace tab of its own rather than a subtab, such as opening the existing record from a duplicate warning's
+// View Duplicates. Retried like closeSubtab, since the tab re-renders while it loads.
+export async function closeWorkspaceTab(page: Page, label: string) {
+  const bar = workspaceBar(page);
+  const tab = bar.getByRole('tab', { name: label, exact: true });
+  await expect(tab).toBeVisible({ timeout: 30_000 });
+  await expect(async () => {
+    const close = bar.getByRole('button', { name: `Close ${label}`, exact: true });
+    if (await close.count()) await close.click({ timeout: 3_000 });
+    await expect(tab).toHaveCount(0, { timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+}
+
+// Closes every workspace tab whose label matches the pattern, except those whose label contains one of `keep`.
+// closeNonTestTabs keeps a tab whose label names the ticket, but some records' tab labels carry only an autonumber
+// ("REQ-0103 | Request"), so the console can reopen another ticket's record of that object. Returns the labels closed.
+export async function closeWorkspaceTabs(page: Page, pattern: RegExp, keep: string[] = []): Promise<string[]> {
+  const bar = workspaceBar(page);
+  const labels = await bar.locator('[role="tab"][title]').evaluateAll((els) => els.map((e) => e.getAttribute('title') ?? ''));
+  const closed: string[] = [];
+  for (const label of labels) {
+    if (!pattern.test(label) || keep.some((k) => label.includes(k))) continue;
+    await bar.getByRole('button', { name: `Close ${label}`, exact: true }).first().click().catch(() => undefined);
+    closed.push(label);
+  }
+  return closed;
+}
+
 // --- Record pages. ---
 
 // A Dynamic Forms section on the open record, by its heading ("Case Details"). A section hidden by a visibility rule
@@ -659,9 +690,11 @@ export async function tableView(page: Page) {
     await page.reload();
     await display.waitFor({ timeout: 30_000 });
   }
-  const split = page.getByRole('grid', { name: 'Select an item from this list to open it.' }).filter({ visible: true });
+  // Split view draws its rows as a grid in some lists and as a listbox in others, both with this generic name.
+  const splitName = 'Select an item from this list to open it.';
+  const split = page.getByRole('grid', { name: splitName }).or(page.getByRole('listbox', { name: splitName })).filter({ visible: true });
   // Decide only once a list has drawn, or a split view still loading reads as table display.
-  await page.getByRole('grid').filter({ visible: true }).first().waitFor({ timeout: 30_000 });
+  await page.getByRole('grid').or(page.getByRole('listbox', { name: splitName })).filter({ visible: true }).first().waitFor({ timeout: 30_000 });
   if (await split.first().isVisible().catch(() => false)) {
     await display.click();
     // The menu draws its choices as radio items in one place and checkbox items in another.
@@ -747,6 +780,124 @@ export async function tickItem(scope: Page | Locator, list: string, item: string
   await words.click();
   await expect(box, `${item} ${on ? 'ticked' : 'unticked'} with one click`).toBeChecked({ checked: on });
 }
+
+// The items ticked in a screen flow's checkbox group, in the order shown, by each box's label.
+export async function tickedItems(scope: Page | Locator, list: string): Promise<string[]> {
+  const group = scope.getByRole('group', { name: new RegExp(`^${escapeRegExp(list)}`) });
+  const out: string[] = [];
+  for (const b of await group.getByRole('checkbox').all()) {
+    if (!(await b.isChecked())) continue;
+    const label = (await b.getAttribute('aria-label'))
+      ?? (await b.evaluate((e) => (e as HTMLInputElement).labels?.[0]?.innerText ?? ''));
+    out.push(label.trim());
+  }
+  return out;
+}
+
+// Ticks a checkbox from the keyboard. Inside some flow dialogs neither the box nor its label takes a click, so it's
+// focused and ticked with Space, as a keyboard user does, then checked to have taken.
+export async function tickByKeyboard(page: Page, box: Locator, on = true) {
+  await box.focus();
+  if ((await box.isChecked()) !== on) await page.keyboard.press('Space');
+  await expect(box).toBeChecked({ checked: on, timeout: 10_000 });
+}
+
+// --- Screen flows in a dialog. A quick action or a header button that runs a screen flow opens it in a modal. ---
+
+// A button by its exact name, the visible one: the console keeps earlier records in the page, hidden, with the same
+// buttons.
+export const visibleButton = (scope: Page | Locator, name: string): Locator =>
+  scope.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
+
+// The dialog on top. A flow can open a second dialog over the first (a confirmation, an error), and the newest is last.
+export const topDialog = (page: Page): Locator => page.getByRole('dialog').filter({ visible: true }).last();
+
+// Clicks the button that runs the flow and waits for text the flow's first screen shows, so the step doesn't start
+// typing into a dialog still loading. Returns the dialog.
+export async function openFlowDialog(page: Page, button: string, firstScreenText: string | RegExp): Promise<Locator> {
+  await visibleButton(page, button).click();
+  const d = topDialog(page);
+  await expect(d.getByText(firstScreenText).first(), `${button} opened`).toBeVisible({ timeout: 60_000 });
+  return d;
+}
+
+// The flow's navigation button at the foot of the screen. Flows name them differently (Next, Save, Finish, Done), and
+// the screen can also hold a field button with the same word, so the last one is taken.
+export async function flowNext(d: Locator, names: RegExp = /^(Next|Save|Finish|Done)$/) {
+  await d.getByRole('button', { name: names }).filter({ visible: true }).last().click();
+}
+
+// A flow that blocks a save shows its message on a screen of its own, often with a button back to the form. Returns
+// the message, so the step can check it word for word against the build, then goes back if a back button is named.
+export async function flowError(d: Locator, message: string | RegExp, back?: string | RegExp): Promise<string> {
+  const msg = d.getByText(message).filter({ visible: true }).first();
+  await expect(msg, 'the flow shows its message').toBeVisible({ timeout: 30_000 });
+  const text = (await msg.innerText()).trim();
+  if (back) await d.getByRole('button', { name: back }).filter({ visible: true }).first().click();
+  return text;
+}
+
+// Closes a flow dialog with its own Finish or Close button, or Escape when it has none.
+export async function closeDialog(page: Page, d: Locator) {
+  const finish = d.getByRole('button', { name: /^(Finish|Close|Cancel and close)$/ }).filter({ visible: true }).first();
+  if (await finish.count()) await finish.click();
+  else await page.keyboard.press('Escape');
+  await expect(d).toBeHidden({ timeout: 15_000 }).catch(() => undefined);
+}
+
+// --- Several users on one record. README.md, "Handoffs between users". ---
+
+// Waits until a value read from the org equals what the step expects, such as a status after a submit. The org is the
+// source of truth for a handoff: the screen can show a confirmation before the record is saved, and the next user's
+// list only shows the record once it is.
+export async function waitForValue<T>(read: () => T, want: T, message: string, timeout = 60_000) {
+  await expect.poll(read, { timeout, message }).toBe(want);
+}
+
+// Opens the notifications tray, shows the newest notification with this title that mentions the text (a record name),
+// holds while `pause` runs (pass beat, so the video lingers on it), then closes the tray. Returns the notification.
+export async function showNotification(page: Page, title: string, text: string, pause?: () => Promise<void>): Promise<Locator> {
+  await page.getByRole('button', { name: /^(\d+ )?Notifications$/ }).filter({ visible: true }).first().click();
+  const item = page.getByRole('listitem').filter({ hasText: title }).filter({ hasText: text }).filter({ visible: true }).first()
+    .or(page.getByRole('link').filter({ hasText: title }).filter({ hasText: text }).filter({ visible: true }).first());
+  await expect(item.first(), `"${title}" for ${text}`).toBeVisible({ timeout: 60_000 });
+  if (pause) await pause();
+  await page.keyboard.press('Escape');
+  return item.first();
+}
+
+// Replaces a sentence in a rich text editor with new words. The editor isn't reachable by role, but clicking its text
+// focuses it, as it does for a person; the sentence is then selected inside whichever editor took the focus (through
+// shadow roots) and typed over.
+export async function replaceInRichText(page: Page, scope: Page | Locator, from: string, to: string) {
+  const sentence = scope.getByText(from, { exact: false }).first();
+  await sentence.scrollIntoViewIfNeeded();
+  await sentence.click();
+  await page.evaluate((s) => {
+    let el: any = document.activeElement;
+    while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
+    if (!el || !el.isContentEditable) throw new Error('no editor has the focus');
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const i = (n.textContent ?? '').indexOf(s);
+      if (i < 0) continue;
+      const r = document.createRange();
+      r.setStart(n, i);
+      r.setEnd(n, i + s.length);
+      // The window's selection: Lightning doesn't allow getSelection on a shadow root.
+      const sel = window.getSelection()!;
+      sel.removeAllRanges();
+      sel.addRange(r);
+      return;
+    }
+    throw new Error(`"${s}" isn't in the editor`);
+  }, from);
+  await page.keyboard.type(to, { delay: 20 });
+}
+
+// A rich text value as plain words, for comparing text read by query with text on screen.
+export const plainText = (html: string | null | undefined) => (html ?? '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ')
+  .replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
 // --- Email sending in a sandbox. ---
 // A sandbox's Access to Send Email is usually "System email only", so a send from a record is refused. A step that

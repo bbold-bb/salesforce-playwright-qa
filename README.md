@@ -64,3 +64,4 @@ MIT, see [LICENSE](LICENSE). The two Playwright skills in `templates/claude-skil
 | 2026-11-20 | First public version |
 | 2026-11-25 | Test users per tester and persona (`personas.json`, `test_users.py`, `testUser()`), with who ran each step in the evidence. The run lock covers rehearsals and waits its turn, waiting time is cut from videos, console tabs settle before they're closed, and more report and screen flow helpers |
 | 2026-11-21 | Added evals: Test Steps and spec cases on an invented project, and an org tier on a scratch org |
+| 2026-11-29 | Screen flows in a dialog (`openFlowDialog`, `flowNext`, `flowError`, `closeDialog`, `tickByKeyboard`, `tickedItems`), handoffs between users (`waitForValue`, `showNotification`, and a README section on the pattern), console workspace tabs (`closeWorkspaceTab`, `closeWorkspaceTabs`), rich text editing (`replaceInRichText`, `plainText`), and `tableView` handles split view drawn as a listbox |

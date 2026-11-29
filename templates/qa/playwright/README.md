@@ -247,7 +247,14 @@ How a Lightning console app and reports behave under a script. Each has a helper
 | A report draws its rows as they scroll into view, so a later group isn't on the page yet; each group cell is named "<grouping>: <value>" | `hideDetailRows` switches Detail Rows off (not saved) so every group shows; `reportGroup` finds one |
 | A report's date range is changed on its run page from the Filters panel: each filter is a button "Edit Filter <field> <value>", and the date one opens "Filter by <field>" with a Range text box listing ranges such as This Month. A tabular report shows no Total Records, so `openReportFromFolder` waits for it in vain: open it by `reportPath` and wait for its grid | `setReportDateRange` |
 | A report's run page draws its rows as you scroll, so a row near the end of a long report isn't on the page and `getByText` never finds it | `scrollReportTo(grid, text)` |
-| A screen flow's radio group and checkbox group draw a box over each input that takes the pointer: `check()` and a mouse click at the input's spot both leave it unchanged | `pickAnswer` and `tickItem` click the words, as a person does, and confirm the result |
+| A screen flow's radio group and checkbox group draw a box over each input that takes the pointer: `check()` and a mouse click at the input's spot both leave it unchanged | `pickAnswer` and `tickItem` click the words, as a person does, and confirm the result; `tickedItems` reads which items are ticked |
+| A quick action or header button that runs a screen flow opens it in a dialog, which takes a moment to draw its first screen. A confirmation or error can open a second dialog on top | `openFlowDialog(page, button, firstScreenText)` waits for the first screen; `topDialog` is the newest dialog; `flowNext` clicks the foot button (Next, Save, Finish or Done) |
+| A flow that blocks a save shows its message on a screen of its own, often with a button back to the form | `flowError(d, message, back)` returns the message to compare word for word with the build, then goes back |
+| Inside some flow dialogs a checkbox takes no click, on the box or on its label | `tickByKeyboard` focuses it and presses Space, as a keyboard user does, then confirms it's ticked |
+| A flow dialog closes with its own Finish or Close, or with Escape when it has neither | `closeDialog` |
+| Some actions open a record as a workspace tab of its own, not a subtab, such as opening the existing record from a duplicate warning's View Duplicates | `closeWorkspaceTab` |
+| A record whose tab label carries only an autonumber ("REQ-0103 \| Request") doesn't name the ticket, so `closeNonTestTabs` can't tell it's another ticket's and the console reopens it | `closeWorkspaceTabs(page, /^REQ-\d+ \| Request$/, keep)` closes those tabs except the ones this run uses |
+| A rich text editor isn't reachable by role, so `fill()` can't target a sentence in it | `replaceInRichText` clicks the sentence, which focuses the editor as it does for a person, selects it and types over it; `plainText` turns a rich text value read by query into plain words to compare |
 | A validation rule whose message sits on a field on another tab shows on save only as a pop-up naming the field; the message itself shows once that tab is opened | Close the pop-up and open the tab |
 | An org query holds up the recording while it runs, so the step before it looks slow | Wait for the result on screen first, `beat`, then query |
 | The text to check can be on more than one page: a console keeps earlier records in the page behind, and a record can repeat an email's text | Check it in the page or frame it belongs to, such as the email's own frame |
@@ -277,6 +284,18 @@ Open a page by URL whenever getting there isn't what the step tests, so the step
 | The list's search box ("Search this list...") narrows the rows. Searching the round's record prefix ("QA PROJ-21 R2") leaves only that round's records | `listSearch` waits until every row matches |
 | A list view's column headers have zero height, so they never count as visible; its "Sort by: <column>" buttons do | Check a column with `grid.getByRole('button', { name: 'Sort by: Date/Time Opened' })` |
 | Row checkboxes are labelled by position ("Select Item 2"), not by record | `listRow(grid, 'QA ...').getByRole('checkbox')` |
+| Split view draws its rows as a grid in some lists and as a listbox in others, both named "Select an item from this list to open it." | `tableView` switches either to Table |
+
+## Handoffs between users
+
+Some stories pass one record between people: one user submits it, a second takes it and decides, the first or a third acts on the result. Each step runs as the persona the story names, so the video shows who did what and the evidence shows each user's access.
+
+- **One flow, several users.** The flow signs in as the first persona with `signInAs`, and moves to the next with `switchUser`, which gets a fresh one-time URL and uses Login As again. One video follows the whole handoff, with a step card for each user's part.
+- **The org says when a handoff is done.** After each user's action, `waitForValue(() => query(...)[0].Status__c, 'Submitted', 'submitted')` waits for the record to change before the next user looks for it. A confirmation on screen can show before the save lands, and the next user's list view or notification only shows the record once it has.
+- **Prove the refusals too.** A handoff usually has rules: a user can't take their own submission, a record can't be sent before it's approved. Give each rule its own step as the user it stops, and check the exact message against the build.
+- **Show the notification.** When the story says the next person is told, `showNotification(page, title, recordName, () => beat(page, 3000))` opens the tray as that person, shows it in the video, and closes the tray.
+- **Make the record once per round.** The first step creates the record the handoff passes along, named with the round's prefix, and the later steps find it by that name. A rerun of one step with `--grep` finds the round's record instead of making another.
+- **Keep the project's own screens in a file of their own.** Helpers for one object's actions (its Submit, Review and Send screens, say) go in `lib/<object>.ts`, built on the helpers here, and are shared by every spec that tests that object. Only patterns that hold for any org go in `lib/salesforce.ts`.
 
 ## When a run fails
 
