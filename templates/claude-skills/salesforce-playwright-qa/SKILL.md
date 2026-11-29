@@ -24,10 +24,14 @@ The harness is in `<harness path>` (for example `qa/playwright/`; the setup step
 | A picklist value, the values it offers, a lookup | `pickValue`, `picklistOptions`, `pickLookup` |
 | A related list, its New form, a row (table or card), a row action | `relatedList`, `newFromRelatedList`, `relatedRow`, `rowAction` |
 | Console subtabs | `closeSubtab`, `selectSubtab` |
+| A record opened as a workspace tab of its own, or other tickets' records whose tab labels carry only an autonumber | `closeWorkspaceTab`, `closeWorkspaceTabs` |
 | A page section, an inline edit, Change Record Type, Change Owner to a queue | `recordSection`, `editFieldInline`, `changeRecordType`, `changeOwnerToQueue` |
 | A report from its folder, its frame, every group showing | `openReportFromFolder`, `reportViewer`, `hideDetailRows` |
 | A report's date range, a row far down a report | `setReportDateRange`, `scrollReportTo` |
-| A screen flow's radio answer or tick list item | `pickAnswer`, `tickItem` |
+| A screen flow's radio answer or tick list item, and which items are ticked | `pickAnswer`, `tickItem`, `tickedItems` |
+| A screen flow in a dialog: open it, move on, its blocking message, close it; a checkbox that takes no click | `openFlowDialog`, `topDialog`, `flowNext`, `flowError`, `closeDialog`, `tickByKeyboard` |
+| One record passed between users (README, Handoffs between users) | `switchUser`, `waitForValue`, `showNotification` |
+| A sentence in a rich text editor, and rich text read by query as plain words | `replaceInRichText`, `plainText` |
 | A wait that's nothing to watch in a video | `waiting(() => ...)` from `lib/videoCuts` |
 | A step that sends email from a sandbox with email off | `withEmailOpen`, and `closeEmailIfOpen` in `afterAll` |
 | A browser context the spec opens itself, so failure snapshots include it | `trackContext` |
