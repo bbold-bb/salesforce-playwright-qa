@@ -19,6 +19,22 @@ Every build ticket gets a QA sub-task. QA answers two questions for each one:
 
 People approve at three points: the Test Steps before any script, the videos (and the storyboard before recording) before evidence is shared, and the exact Jira text before it's written. [docs/how-test-steps-flow.md](docs/how-test-steps-flow.md) shows who does what.
 
+## What runs on your Mac, and what it touches
+
+Everything runs locally. Nothing is installed in the org, no script holds a password, and evidence reaches the shared folder only after review. Follow the numbers for the order things happen.
+
+![On your Mac, Claude Code runs the Salesforce CLI and Playwright with Chrome. Numbered steps 1 to 7 run from reading the story in Jira, through the build check, sign-in, the test run in the sandbox and saving evidence, to publishing evidence to Google Drive and writing Testing Feedback to Jira. The approver approves in chat at four gates.](docs/images/data-flow.svg)
+
+1. **Claude reads the story** and its QA sub-task from Jira, through the Atlassian connector.
+2. **The build check.** Claude runs the Salesforce CLI to read the org's metadata and query its records. Read-only.
+3. **Sign-in.** The CLI hands Playwright a one-time sign-in link, so no password is stored anywhere.
+4. **The test run.** Claude starts Playwright, which drives Chrome through the sandbox, uses Login As to become the persona's test user, and creates the scenario's named test records.
+5. **Evidence saved locally:** videos, screenshots and the run summary, for the approver to review.
+6. **Publish.** After the review, `publish.sh` copies the round's final evidence to the shared Drive folder.
+7. **Testing Feedback.** After the approver approves the exact text, Claude writes it to Jira, with links to the Drive folder.
+
+The approver works with Claude in chat: the Test Steps before step 2, the storyboard before step 4 is recorded, the videos after step 5, and the Jira text before step 7.
+
 ## What's in the kit
 
 | Item | What it's for |
@@ -98,3 +114,4 @@ MIT, see [LICENSE](LICENSE). The two Playwright skills in `templates/claude-skil
 | 2026-11-29 | One-line setup: `SETUP.md` installs what's missing, keeps a copy of the kit, signs in to the sandbox and runs the starter prompt; pasted again, it updates a project from the kit, recording the kit's commit in `.kit-version` |
 | 2026-11-29 | Linked the Playwright QA Playbook page from the top of this README |
 | 2026-11-30 | What each tool is: a table defining each tool the kit uses, what it does here, and links to its official pages |
+| 2026-11-30 | What runs on your Mac: a diagram of the seven steps from Jira story to Testing Feedback (`docs/images/data-flow.svg`), with a key and the steps listed under it |
