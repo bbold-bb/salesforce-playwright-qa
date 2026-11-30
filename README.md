@@ -4,6 +4,8 @@ A kit for running QA on a Salesforce build with Claude Code. For each build tick
 
 It's for Salesforce teams: solution architects, consultants, admins and QA. Copy it into your own project and set your own names.
 
+**New here?** The [Playwright QA Playbook](https://claude.ai/artifact/LCFgFkCgyiF1hr2sEFqEpq) explains how the process works, how to set it up with one line, and what's changed in the kit.
+
 **Status: draft.** The harness helpers and the process were built and proven on one large Service Cloud project. The test user script and the example spec have run in a scratch org, but nobody has followed the setup guide end to end. Fix what you find and send it back as a pull request.
 
 ## What QA answers
@@ -76,3 +78,4 @@ MIT, see [LICENSE](LICENSE). The two Playwright skills in `templates/claude-skil
 | 2026-11-21 | Added evals: Test Steps and spec cases on an invented project, and an org tier on a scratch org |
 | 2026-11-29 | Screen flows in a dialog (`openFlowDialog`, `flowNext`, `flowError`, `closeDialog`, `tickByKeyboard`, `tickedItems`), handoffs between users (`waitForValue`, `showNotification`, and a README section on the pattern), console workspace tabs (`closeWorkspaceTab`, `closeWorkspaceTabs`), rich text editing (`replaceInRichText`, `plainText`), and `tableView` handles split view drawn as a listbox |
 | 2026-11-29 | One-line setup: `SETUP.md` installs what's missing, keeps a copy of the kit, signs in to the sandbox and runs the starter prompt; pasted again, it updates a project from the kit, recording the kit's commit in `.kit-version` |
+| 2026-11-29 | Linked the Playwright QA Playbook page from the top of this README |
