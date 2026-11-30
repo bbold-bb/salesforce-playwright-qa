@@ -61,6 +61,24 @@ To set up by hand instead:
 
 The kit holds no passwords and stores no sessions. It reads the org's metadata and creates only the test users you approve and the test records its scenarios need.
 
+## What each tool is
+
+What each tool is, what it does in this kit, and where to read more. The [setup line](#where-to-start) installs the ones you're missing.
+
+| Tool | What it is | In this kit | Read more |
+| --- | --- | --- | --- |
+| Claude Code | Anthropic's AI assistant for working in a project's files, in the Claude desktop app's Code tab or a terminal. It reads and edits files and runs commands, asking before it acts. | Drafts the Test Steps, writes and runs the specs, runs the build check and drafts the Jira text, following the QA rules in `CLAUDE.md` and the QA skill. | [Overview](https://code.claude.com/docs/en/overview) |
+| Playwright | Microsoft's free, open-source tool for automating web browsers: it opens pages, clicks, types, checks what's on screen, and records videos and screenshots. | The specs are Playwright scripts. They drive Chrome through Salesforce as each test user and record the evidence. | [playwright.dev](https://playwright.dev/), [Getting started](https://playwright.dev/docs/intro), [Trace viewer](https://playwright.dev/docs/trace-viewer) |
+| Google Chrome | Google's web browser. | Playwright drives the installed Chrome rather than a browser of its own. | [google.com/chrome](https://www.google.com/chrome/) |
+| Node.js | A free runtime that runs JavaScript and TypeScript outside a browser, with npm to install packages and npx to run them. | Playwright runs on it. Version 20 or later; nodejs.org shows the current long-term support version. | [About](https://nodejs.org/en/about), [nodejs.org](https://nodejs.org/) |
+| Salesforce CLI (`sf`) | Salesforce's command-line tool for working with orgs: signing in, querying data, and retrieving or deploying metadata. | Signs in to the sandbox, gives Playwright a one-time sign-in link so no password is stored, reads metadata for the build check and runs the queries. | [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) |
+| SOQL | Salesforce Object Query Language: Salesforce's version of a SQL SELECT statement, for reading records from an org. | Behind every `[Query]` step and the query that confirms each scripted step. | [Reference](https://developer.salesforce.com/docs/platform/salesforce-soql-sosl/guide/sforce-api-calls-soql.html) |
+| Python | A free, general-purpose programming language. | Runs `build_check.py`, `test_users.py` and the data checks. Version 3.11 or later; the one built into macOS is older. | [python.org](https://www.python.org/), [Latest version](https://www.python.org/downloads/) |
+| Polars | A fast, free Python library for working with tables of data. | Compares what the ticket specifies with what the org has, row by row, checking values exactly as written. | [pola.rs](https://pola.rs/), [User guide](https://docs.pola.rs/) |
+| Git and GitHub | Git keeps a history of changes to a folder of files. GitHub hosts those repositories online for sharing and review through pull requests. | The kit lives on GitHub, setup copies it with Git, and your QA files are tracked in your project's repository. | [git-scm.com](https://git-scm.com/), [GitHub getting started](https://docs.github.com/en/get-started) |
+| Jira | Atlassian's tool for tracking work as tickets. | Holds the stories and QA sub-tasks with their Test Steps and Testing Feedback. With the Atlassian connector, Claude reads them and, after approval, writes to them. | [Jira](https://www.atlassian.com/software/jira) |
+| Google Drive for desktop | Google's app that shows Drive folders in Finder and keeps them in sync. | `publish.sh` copies reviewed evidence into the shared folder through it, and the Testing Feedback links there. | [Drive for desktop](https://support.google.com/drive/answer/10838124) |
+
 ## Contributing
 
 Pull requests are welcome: fixes from running the setup guide, new Lightning patterns with their helper, new gotchas, and clearer wording. Keep examples generic (`PROJ-21`, `my-partial-sandbox`, `example.com`), and leave out anything that names a client, a person or a real org. Open an issue first for a larger change to the process.
@@ -79,3 +97,4 @@ MIT, see [LICENSE](LICENSE). The two Playwright skills in `templates/claude-skil
 | 2026-11-29 | Screen flows in a dialog (`openFlowDialog`, `flowNext`, `flowError`, `closeDialog`, `tickByKeyboard`, `tickedItems`), handoffs between users (`waitForValue`, `showNotification`, and a README section on the pattern), console workspace tabs (`closeWorkspaceTab`, `closeWorkspaceTabs`), rich text editing (`replaceInRichText`, `plainText`), and `tableView` handles split view drawn as a listbox |
 | 2026-11-29 | One-line setup: `SETUP.md` installs what's missing, keeps a copy of the kit, signs in to the sandbox and runs the starter prompt; pasted again, it updates a project from the kit, recording the kit's commit in `.kit-version` |
 | 2026-11-29 | Linked the Playwright QA Playbook page from the top of this README |
+| 2026-11-30 | What each tool is: a table defining each tool the kit uses, what it does here, and links to its official pages |
