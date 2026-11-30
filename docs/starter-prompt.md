@@ -2,7 +2,7 @@
 
 There are two parts. The prompt starts a Claude Code session that sets up QA in your project and scripts your first story with you. The rules block goes in your project's `CLAUDE.md`, so every later session follows the same process.
 
-Clone this kit first, then open Claude Code in your project's folder and add the kit's folder to the session.
+The quickest way in is the setup line in the kit's README: it installs what's missing, keeps a copy of the kit at `~/salesforce-playwright-qa`, signs you in to your sandbox and then runs this prompt for you. To run it by hand instead, clone this kit first, then open Claude Code in your project's folder and add the kit's folder to the session.
 
 ## The prompt
 
@@ -17,7 +17,7 @@ Then, one step at a time, and wait for me where a step says so:
 
 1. Check what's already set up on this machine (sf, node, python3, Chrome, Playwright) and tell me what's missing.
 2. Interview me with docs/project-questions.md, one group at a time. Wait for my answers before the next group. Don't guess any answer, and check every name I give you (alias, Jira field, user, app) against the live system. After each group, show me where each answer will go before you write it. End with the table of answers, the open questions, and the CLAUDE.md rules block filled in.
-3. Copy templates/qa/ into <folder in this repo>, set the answers in its config blocks (playwright/lib/config.ts, the config block at the top of the spec template, build_check.py), and make sure evidence/, test-results/, .playwright-cli/, .drive-dir, test-users.local.json and node_modules/ are gitignored. Copy the folders in templates/claude-skills/ into this project's .claude/skills/, with the paths and the sandbox alias in salesforce-playwright-qa/SKILL.md set to ours. If I said yes to the ledger, copy addons/qa-ledger/ into <folder in this repo>/ledger/.
+3. Copy templates/qa/ into <folder in this repo>, set the answers in its config blocks (playwright/lib/config.ts, the config block at the top of the spec template, build_check.py), and make sure evidence/, test-results/, .playwright-cli/, .drive-dir, test-users.local.json and node_modules/ are gitignored. Copy the folders in templates/claude-skills/ into this project's .claude/skills/, with the paths and the sandbox alias in salesforce-playwright-qa/SKILL.md set to ours. If I said yes to the ledger, copy addons/qa-ledger/ into <folder in this repo>/ledger/. Write the kit's commit (git -C <path to the kit> rev-parse --short HEAD) to <folder in this repo>/.kit-version, so a later setup run can tell what changed.
 4. Add the QA rules block from the kit's docs/starter-prompt.md to this project's CLAUDE.md, with our answers filled in. Show me the text before you write it.
 5. Write playwright/personas.json from my answers. Run test_users.py for me (ask how my name should show), read-only, and show me the plan. Wait for my go, then run it with --rehearse, --apply and --check.
 6. Run the example spec against the sandbox as a rehearsal (QA_ROUND=R0 QA_REASON=rehearsal) and show me the run summary. Fix anything that fails, and tell me whether the fix was in the setup or the script.
